@@ -11,6 +11,7 @@ use App\Services\Tenant\EmployeeUserCreator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+use Spatie\Permission\Models\Role;
 use Throwable;
 
 class EmployeeCreate extends Component
