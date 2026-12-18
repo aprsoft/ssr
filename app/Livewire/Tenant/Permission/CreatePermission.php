@@ -12,6 +12,7 @@ class CreatePermission extends Component
 
     public function save()
     {
+        \App\Support\Users\RoleAdministration::authorize('tenant');
         $permissionName = $this->createPermission();
 
         session()->flash(
@@ -22,11 +23,12 @@ class CreatePermission extends Component
             )
         );
 
-        return redirect()->route('central.permissions.index');
+        return redirect()->route('tenant.permissions.index');
     }
 
     public function saveAndCreateAnother()
     {
+        \App\Support\Users\RoleAdministration::authorize('tenant');
         $permissionName = $this->createPermission();
 
         session()->flash(
@@ -37,7 +39,7 @@ class CreatePermission extends Component
             )
         );
 
-        return redirect()->route('central.permissions.create');
+        return redirect()->route('tenant.permissions.create');
     }
 
     private function createPermission(): string
@@ -53,7 +55,7 @@ class CreatePermission extends Component
                     config('permission.table_names.permissions'),
                     'name'
                 )->where(
-                    fn ($query) => $query->where('guard_name', 'web')
+                    fn ($query) => $query->where('guard_name', 'tenant')
                 ),
             ],
         ], [
@@ -63,7 +65,7 @@ class CreatePermission extends Component
 
         $permission = Permission::create([
             'name' => $validated['permission'],
-            'guard_name' => 'web',
+            'guard_name' => 'tenant',
         ]);
 
         return $permission->name;
@@ -71,6 +73,7 @@ class CreatePermission extends Component
 
     public function render()
     {
+        \App\Support\Users\RoleAdministration::authorize('tenant');
         return view(
             'livewire.central.permission.create-permission'
         );

@@ -12,16 +12,19 @@ class PasswordResetLinkController extends Controller
 {
     public function create(): View
     {
-        return view('pages.auth.forgot-password');
+        return view('pages.tenant.auth.forgot-password');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        abort_unless(tenant() !== null, 403);
         $request->validate([
             'email' => ['required', 'email'],
         ]);
 
-        Password::sendResetLink($request->only('email'));
+        Password::broker('tenant_users')->sendResetLink(
+            array_merge($request->only('email'), ['is_active' => true])
+        );
 
         return back()->with('status', __('A reset link will be sent if the account exists.'));
     }

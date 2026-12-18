@@ -79,6 +79,7 @@ final class PermissionTable extends PowerGridComponent
         ErrorLogger $errorLogger,
         int $id
     ): void {
+        \App\Support\Users\RoleAdministration::authorize('web');
         try {
             $permissionName = $deletePermission->delete($id);
 

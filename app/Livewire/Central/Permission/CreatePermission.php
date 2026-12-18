@@ -12,6 +12,7 @@ class CreatePermission extends Component
 
     public function save()
     {
+        \App\Support\Users\RoleAdministration::authorize('web');
         $permissionName = $this->createPermission();
 
         session()->flash(
@@ -27,6 +28,7 @@ class CreatePermission extends Component
 
     public function saveAndCreateAnother()
     {
+        \App\Support\Users\RoleAdministration::authorize('web');
         $permissionName = $this->createPermission();
 
         session()->flash(
@@ -71,6 +73,7 @@ class CreatePermission extends Component
 
     public function render()
     {
+        \App\Support\Users\RoleAdministration::authorize('web');
         return view(
             'livewire.central.permission.create-permission'
         );

@@ -30,6 +30,7 @@ final class EmployeeTable extends PowerGridComponent
 
     public function datasource(): Builder
     {
+        \Illuminate\Support\Facades\Gate::forUser(auth('tenant')->user())->authorize('viewAny', \App\Models\Tenant\User::class);
         return Employee::query();
     }
 

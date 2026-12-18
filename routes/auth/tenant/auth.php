@@ -36,7 +36,7 @@ Route::middleware('guest:tenant')
 |
 */
 
-Route::middleware('guest')
+Route::middleware('guest:tenant')
     ->name('tenant.')
     ->prefix('tenant')
     ->group(function () {

@@ -78,7 +78,7 @@
                                             </label>
                                         </div>
                                         @if (Route::has('password.request'))
-                                            <a href="{{ route('password.request') }}" class="text-brand-500 hover:text-brand-600 dark:text-brand-400 text-sm">
+                                            <a href="{{ route('tenant.password.request') }}" class="text-brand-500 hover:text-brand-600 dark:text-brand-400 text-sm">
                                                 olvido su contraseña?
                                             </a>
                                         @endif

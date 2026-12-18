@@ -17,11 +17,14 @@ class PasswordResetLinkController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        abort_unless(tenant() === null, 403);
         $request->validate([
             'email' => ['required', 'email'],
         ]);
 
-        Password::sendResetLink($request->only('email'));
+        Password::broker('central_users')->sendResetLink(
+            $request->only('email')
+        );
 
         return back()->with('status', __('A reset link will be sent if the account exists.'));
     }

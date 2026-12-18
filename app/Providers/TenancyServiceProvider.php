@@ -127,7 +127,8 @@ class TenancyServiceProvider extends ServiceProvider
                 ->middleware(
                     'web',
                     'universal',
-                    InitializeTenancyByDomain::class, // or whatever tenancy middleware you use
+                    InitializeTenancyByDomain::class,
+                    \App\Http\Middleware\EnsureTenantSessionIsValid::class
                 );
         });
 

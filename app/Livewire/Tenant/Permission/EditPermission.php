@@ -3,7 +3,7 @@
 namespace App\Livewire\Tenant\Permission;
 
 use App\Services\Central\ErrorLog\ErrorLogger;
-use App\Services\Permission\UpdatePermissionService;
+use App\Services\Tenant\Permission\UpdatePermissionService;
 use DomainException;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\Rule;
@@ -14,14 +14,16 @@ use Throwable;
 
 class EditPermission extends Component
 {
+    #[\Livewire\Attributes\Locked]
     public int $permissionId;
 
     public string $permission = '';
 
     public function mount(int $permissionId): void
     {
+        \App\Support\Users\RoleAdministration::authorize('tenant');
         $permission = Permission::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->findOrFail($permissionId);
 
         $this->permissionId = $permission->id;
@@ -32,6 +34,7 @@ class EditPermission extends Component
         UpdatePermissionService $updatePermission,
         ErrorLogger $errorLogger
     ) {
+        \App\Support\Users\RoleAdministration::authorize('tenant');
         try {
             $this->permission = trim($this->permission);
 
@@ -46,7 +49,7 @@ class EditPermission extends Component
                     )
                         ->where(
                             fn ($query) => $query
-                                ->where('guard_name', 'web')
+                                ->where('guard_name', 'tenant')
                         )
                         ->ignore($this->permissionId),
                 ],
@@ -68,7 +71,7 @@ class EditPermission extends Component
                 )
             );
 
-            return redirect()->route('central.permissions.index');
+            return redirect()->route('tenant.permissions.index');
         } catch (ValidationException $exception) {
             /*
              * Registramos el error de validación en error_logs,
@@ -101,7 +104,7 @@ class EditPermission extends Component
                 $exception->getMessage()
             );
 
-            return redirect()->route('central.permissions.index');
+            return redirect()->route('tenant.permissions.index');
         } catch (QueryException $exception) {
             $errorLogger->report(
                 $exception,
@@ -117,7 +120,7 @@ class EditPermission extends Component
                 'Ocurrió un error de base de datos al actualizar el permiso.'
             );
 
-            return redirect()->route('central.permissions.index');
+            return redirect()->route('tenant.permissions.index');
         } catch (Throwable $exception) {
             $errorLogger->report(
                 $exception,
@@ -133,12 +136,13 @@ class EditPermission extends Component
                 'Ocurrió un error inesperado al actualizar el permiso.'
             );
 
-            return redirect()->route('central.permissions.index');
+            return redirect()->route('tenant.permissions.index');
         }
     }
 
     public function render()
     {
+        \App\Support\Users\RoleAdministration::authorize('tenant');
         return view('livewire.central.permission.edit-permission');
     }
 }

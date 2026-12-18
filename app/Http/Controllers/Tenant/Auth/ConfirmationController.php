@@ -13,12 +13,12 @@ class ConfirmationController extends Controller
 {
     public function create(): View
     {
-        return view('pages.auth.confirm-password');
+        return view('pages.tenant.auth.confirm-password');
     }
 
     public function store(Request $request): RedirectResponse
     {
-        if (! Auth::guard('web')->validate([
+        if (! Auth::guard('tenant')->validate([
             'email' => $request->user()->email,
             'password' => $request->password,
         ])) {
@@ -29,7 +29,7 @@ class ConfirmationController extends Controller
 
         $request->session()->put('auth.password_confirmed_at', time());
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return redirect()->intended(route('tenant.dashboard', absolute: false));
     }
 }
 

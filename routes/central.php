@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
     })->name('central.website'); 
 
 
-    Route::middleware(['auth'])->name('central.')->prefix('central')->group(function () {
+    Route::middleware(['auth:web'])->name('central.')->prefix('central')->group(function () {
         
         /*  Route::get('dashboard', function () {
             

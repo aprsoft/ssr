@@ -9,8 +9,6 @@ use App\Models\Tenant\User;
 use App\Services\Central\ErrorLog\ErrorLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Role;
-use App\Events\Tenant\UserCreated;
 
 use Throwable;
 
@@ -28,6 +26,11 @@ final class EmployeeUserCreator
         bool $isActive,
         array $roleIds = [],
     ): Employee {
+        \Illuminate\Support\Facades\Gate::forUser(auth('tenant')->user())->authorize('create', User::class);
+        if (($isActive && $roleIds === []) || (! $isActive && $roleIds !== [])) {
+            throw new \InvalidArgumentException('La asignación de roles no corresponde al estado de la cuenta.');
+        }
+
         try {
 
             // throw new \RuntimeException(
@@ -65,11 +68,8 @@ final class EmployeeUserCreator
                     $employee->save();
 
                     if ($isActive) {
-                        $roles = Role::query()
-                            ->where('guard_name', 'tenant')
-                            ->where('name', '!=', 'inactive')
-                            ->whereIn('id', $roleIds)
-                            ->get();
+                        $roles = \App\Support\Users\AssignableRoles::forGuard('tenant')
+                            ->whereIn('id', $roleIds);
 
                         if ($roles->count() !== count($roleIds)) {
                             throw new \InvalidArgumentException(

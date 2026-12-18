@@ -17,19 +17,20 @@ class NewPasswordController extends Controller
 {
     public function create(Request $request): View
     {
-        return view('pages.auth.reset-password', ['request' => $request]);
+        return view('pages.tenant.auth.reset-password', ['request' => $request]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        abort_unless(tenant() !== null, 403);
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
+        $status = Password::broker('tenant_users')->reset(
+            array_merge($request->only('email', 'password', 'password_confirmation', 'token'), ['is_active' => true]),
             function (User $user) use ($request) {
                 $user->forceFill([
                     'password' => Hash::make($request->password),
@@ -41,7 +42,7 @@ class NewPasswordController extends Controller
         );
 
         return $status == Password::PASSWORD_RESET
-                    ? to_route('login')->with('status', __($status))
+                    ? to_route('tenant.login')->with('status', __($status))
                     : back()->withInput($request->only('email'))
                         ->withErrors(['email' => __($status)]);
     }

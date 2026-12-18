@@ -11,7 +11,6 @@ use App\Services\Tenant\EmployeeUserCreator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
-use Spatie\Permission\Models\Role;
 use Throwable;
 
 class EmployeeCreate extends Component
@@ -29,11 +28,7 @@ class EmployeeCreate extends Component
 
     protected function rules(): array
     {
-        $validRoleIds = Role::query()
-            ->where('guard_name', 'tenant')
-            ->where('name', '!=', 'inactive')
-            ->pluck('id')
-            ->all();
+        $validRoleIds = \App\Support\Users\AssignableRoles::forGuard('tenant')->modelKeys();
 
         return [
             'rut' => [
@@ -124,6 +119,7 @@ class EmployeeCreate extends Component
         EmployeeUserCreator $employeeUserCreator,
         ErrorLogger $errorLogger,
     ) {
+        \Illuminate\Support\Facades\Gate::forUser(auth('tenant')->user())->authorize('create', User::class);
         $this->rut = trim($this->rut);
         $this->nombres = trim($this->nombres);
         $this->apellido_paterno = trim($this->apellido_paterno);
@@ -197,11 +193,8 @@ class EmployeeCreate extends Component
 
     public function render()
     {
-        $roles = Role::query()
-            ->where('guard_name', 'tenant')
-            ->where('name', '!=', 'inactive')
-            ->orderBy('name')
-            ->get(['id', 'name']);
+        \Illuminate\Support\Facades\Gate::forUser(auth('tenant')->user())->authorize('create', User::class);
+        $roles = \App\Support\Users\AssignableRoles::forGuard('tenant');
 
         $selectedIds = array_map('intval', $this->roleIds);
 

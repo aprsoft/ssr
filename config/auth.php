@@ -15,7 +15,7 @@ return [
 
     'defaults' => [
         'guard' => env('AUTH_GUARD', 'web'),
-        'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
+        'passwords' => env('AUTH_PASSWORD_BROKER', 'central_users'),
     ],
 
     /*
@@ -105,6 +105,7 @@ return [
 
         'central_users' => [
             'provider' => 'central_users',
+            'connection' => env('DB_CONNECTION', 'central'),
             'table' => env(
                 'AUTH_PASSWORD_RESET_TOKEN_TABLE',
                 'password_reset_tokens'
@@ -115,6 +116,7 @@ return [
 
         'tenant_users' => [
             'provider' => 'tenant_users',
+            'connection' => 'tenant',
             'table' => 'password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,

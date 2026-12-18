@@ -17,6 +17,20 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
+    protected string $guard_name = 'web';
+
+    public function getConnectionName()
+    {
+        return config('tenancy.database.central_connection');
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        abort_unless(tenant() === null, 403);
+
+        $this->notify(new \App\Notifications\UserResetPassword($token, 'central.password.reset'));
+    }
+
     protected $fillable = [
         'email',
         'password',

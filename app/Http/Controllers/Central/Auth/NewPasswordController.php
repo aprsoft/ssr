@@ -22,13 +22,14 @@ class NewPasswordController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        abort_unless(tenant() === null, 403);
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $status = Password::reset(
+        $status = Password::broker('central_users')->reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user) use ($request) {
                 $user->forceFill([
@@ -41,7 +42,7 @@ class NewPasswordController extends Controller
         );
 
         return $status == Password::PASSWORD_RESET
-                    ? to_route('login')->with('status', __($status))
+                    ? to_route('central.login')->with('status', __($status))
                     : back()->withInput($request->only('email'))
                         ->withErrors(['email' => __($status)]);
     }

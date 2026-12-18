@@ -30,6 +30,7 @@ final class UserTable extends PowerGridComponent
 
     public function datasource(): Builder
     {
+        \Illuminate\Support\Facades\Gate::forUser(auth('tenant')->user())->authorize('viewAny', User::class);
         return User::query();
     }
 

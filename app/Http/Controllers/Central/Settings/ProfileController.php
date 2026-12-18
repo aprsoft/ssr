@@ -50,6 +50,8 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+        \Illuminate\Support\Facades\Gate::forUser($user)->authorize('delete', $user);
+
         Auth::logout();
 
         $user->delete();

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureTenantSessionIsValid;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     'web',
                     InitializeTenancyByDomain::class,
                     PreventAccessFromCentralDomains::class,
+                    EnsureTenantSessionIsValid::class,
                 ])->group(base_path('routes/tenant.php')); 
 
 
@@ -55,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 'web',
                 'universal',
                 InitializeTenancyByDomain::class,
+                EnsureTenantSessionIsValid::class,
             ],
         ]
     )

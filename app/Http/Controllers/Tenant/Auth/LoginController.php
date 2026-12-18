@@ -38,7 +38,7 @@ class LoginController extends Controller
         $this->ensureIsNotRateLimited($request);
 
         if (! Auth::guard('tenant')->attempt(
-            $request->only('email', 'password'),
+            array_merge($request->only('email', 'password'), ['is_active' => true]),
             $request->boolean('remember')
         )) {
             RateLimiter::hit($this->throttleKey($request));

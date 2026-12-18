@@ -33,6 +33,7 @@ class UserShow extends Component
 
         // Proteger al usuario principal (ID 1).
         abort_if((int) $user->getKey() === 1, 404);
+        \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize('view', $user);
 
         // Guardar identificador protegido por Livewire.
         $this->userId = (int) $user->getKey();
@@ -52,6 +53,8 @@ class UserShow extends Component
                     ->orderBy('name'),
             ])
             ->findOrFail($this->userId);
+
+        \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize('view', $user);
 
         return view('livewire.central.user.user-show', [
             'user' => $user,

@@ -14,12 +14,14 @@ use Throwable;
 
 class EditPermission extends Component
 {
+    #[\Livewire\Attributes\Locked]
     public int $permissionId;
 
     public string $permission = '';
 
     public function mount(int $permissionId): void
     {
+        \App\Support\Users\RoleAdministration::authorize('web');
         $permission = Permission::query()
             ->where('guard_name', 'web')
             ->findOrFail($permissionId);
@@ -32,6 +34,7 @@ class EditPermission extends Component
         UpdatePermissionService $updatePermission,
         ErrorLogger $errorLogger
     ) {
+        \App\Support\Users\RoleAdministration::authorize('web');
         try {
             $this->permission = trim($this->permission);
 
@@ -139,6 +142,7 @@ class EditPermission extends Component
 
     public function render()
     {
+        \App\Support\Users\RoleAdministration::authorize('web');
         return view('livewire.central.permission.edit-permission');
     }
 }

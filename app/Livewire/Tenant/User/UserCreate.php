@@ -50,6 +50,7 @@ class UserCreate extends Component
         EmployeeUserCreator $employeeUserCreator,
         ErrorLogger $errorLogger,
     ) {
+        \Illuminate\Support\Facades\Gate::forUser(auth('tenant')->user())->authorize('create', User::class);
         try {
             $this->name = trim($this->name);
             $this->email = Str::lower(trim($this->email));
@@ -134,6 +135,7 @@ class UserCreate extends Component
 
     public function render()
     {
+        \Illuminate\Support\Facades\Gate::forUser(auth('tenant')->user())->authorize('create', User::class);
         return view(
             'livewire.tenant.user.user-create'
         );

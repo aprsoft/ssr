@@ -10,6 +10,7 @@ use Spatie\Permission\Models\Role;
 
 class EditRole extends Component
 {
+    #[\Livewire\Attributes\Locked]
     public int $roleId;
 
     public string $role = '';
@@ -18,11 +19,12 @@ class EditRole extends Component
 
     public function mount(int $roleId): void
     {
+        \App\Support\Users\RoleAdministration::authorize('tenant');
         $role = Role::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->with([
                 'permissions' => fn ($query) => $query
-                    ->where('guard_name', 'web'),
+                    ->where('guard_name', 'tenant'),
             ])
             ->findOrFail($roleId);
 
@@ -38,8 +40,9 @@ class EditRole extends Component
 
     public function update()
     {
+        \App\Support\Users\RoleAdministration::authorize('tenant');
         $role = Role::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->findOrFail($this->roleId);
 
         $validated = $this->validate([
@@ -53,7 +56,7 @@ class EditRole extends Component
                 )
                     ->where(
                         fn ($query) => $query
-                            ->where('guard_name', 'web')
+                            ->where('guard_name', 'tenant')
                     )
                     ->ignore($role->id),
             ],
@@ -75,7 +78,7 @@ class EditRole extends Component
         ]);
 
         $permissions = Permission::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->whereIn('id', $validated['permissionIds'])
             ->get();
 
@@ -98,13 +101,14 @@ class EditRole extends Component
 
         session()->flash('success', 'Rol actualizado correctamente.');
 
-        return redirect()->route('central.roles.index');
+        return redirect()->route('tenant.roles.index');
     }
 
     public function render()
     {
+        \App\Support\Users\RoleAdministration::authorize('tenant');
         $permissions = Permission::query()
-            ->where('guard_name', 'web')
+            ->where('guard_name', 'tenant')
             ->orderBy('name')
             ->get(['id', 'name']);
 
@@ -118,7 +122,7 @@ class EditRole extends Component
             )
             ->values();
 
-        return view('livewire.central.role.edit-role', [
+        return view('livewire.tenant.role.edit-role', [
             'permissions' => $permissions,
             'selectedPermissions' => $selectedPermissions,
         ]);

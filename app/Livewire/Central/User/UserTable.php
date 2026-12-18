@@ -34,6 +34,7 @@ final class UserTable extends PowerGridComponent
 
     public function datasource(): Builder
     {
+        \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize('viewAny', User::class);
         return User::withTrashed()->where('id', '!=', 1);
     }
 

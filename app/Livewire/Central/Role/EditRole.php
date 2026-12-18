@@ -10,6 +10,7 @@ use Spatie\Permission\Models\Role;
 
 class EditRole extends Component
 {
+    #[\Livewire\Attributes\Locked]
     public int $roleId;
 
     public string $role = '';
@@ -18,6 +19,7 @@ class EditRole extends Component
 
     public function mount(int $roleId): void
     {
+        \App\Support\Users\RoleAdministration::authorize('web');
         $role = Role::query()
             ->where('guard_name', 'web')
             ->with([
@@ -38,6 +40,7 @@ class EditRole extends Component
 
     public function update()
     {
+        \App\Support\Users\RoleAdministration::authorize('web');
         $role = Role::query()
             ->where('guard_name', 'web')
             ->findOrFail($this->roleId);
@@ -103,6 +106,7 @@ class EditRole extends Component
 
     public function render()
     {
+        \App\Support\Users\RoleAdministration::authorize('web');
         $permissions = Permission::query()
             ->where('guard_name', 'web')
             ->orderBy('name')

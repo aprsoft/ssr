@@ -11,7 +11,7 @@ use PowerComponents\LivewirePowerGrid\Facades\PowerGrid;
 use PowerComponents\LivewirePowerGrid\PowerGridComponent;
 use PowerComponents\LivewirePowerGrid\PowerGridFields;
 use Spatie\Permission\Models\Permission;
-use App\Services\Permission\DeletePermissionService;
+use App\Services\Tenant\Permission\DeletePermissionService;
 use App\Services\Central\ErrorLog\ErrorLogger;
 use Illuminate\Database\QueryException;
 use DomainException;
@@ -40,7 +40,7 @@ final class PermissionTable extends PowerGridComponent
     public function datasource(): Builder
     {
         return Permission::query()
-            ->where('guard_name', 'web');
+            ->where('guard_name', 'tenant');
     }
 
     public function relationSearch(): array
@@ -79,6 +79,7 @@ final class PermissionTable extends PowerGridComponent
         ErrorLogger $errorLogger,
         int $id
     ): void {
+        \App\Support\Users\RoleAdministration::authorize('tenant');
         try {
             $permissionName = $deletePermission->delete($id);
 
@@ -133,7 +134,7 @@ final class PermissionTable extends PowerGridComponent
             );
         }
 
-        $this->redirectRoute('central.permissions.index');
+        $this->redirectRoute('tenant.permissions.index');
     }
 
     public function actions(Permission $row): array
@@ -150,7 +151,7 @@ final class PermissionTable extends PowerGridComponent
                     'hover:bg-green-700 flex items-center justify-center'
                 )
                 ->route(
-                    'central.permissions.show',
+                    'tenant.permissions.show',
                     ['permission' => $row->id]
                 ),
 
@@ -161,7 +162,7 @@ final class PermissionTable extends PowerGridComponent
                     'hover:bg-gray-700 flex items-center justify-center'
                 )
                 ->route(
-                    'central.permissions.edit',
+                    'tenant.permissions.edit',
                     ['permission' => $row->id]
                 ),
 
@@ -190,8 +191,8 @@ final class PermissionTable extends PowerGridComponent
         return in_array(
             Route::currentRouteName(),
             [
-                'central.roles.create',
-                'central.roles.edit',
+                'tenant.roles.create',
+                'tenant.roles.edit',
             ],
             true
         );

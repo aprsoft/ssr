@@ -19,10 +19,27 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Gate::before(function ($user, $ability) {
-            return $user->hasRole('SuperAdmin')
-                ? true
-                : null;
+        Gate::policy(\App\Models\Central\User::class, \App\Policies\Central\UserPolicy::class);
+        Gate::policy(\App\Models\Tenant\User::class, \App\Policies\Tenant\UserPolicy::class);
+
+        Gate::before(function ($user, string $ability, array $arguments = []): ?bool {
+            $subject = $arguments[0] ?? null;
+
+            if ($subject instanceof \App\Models\Central\User
+                || $subject instanceof \App\Models\Tenant\User
+                || in_array($subject, [\App\Models\Central\User::class, \App\Models\Tenant\User::class], true)) {
+                return null;
+            }
+
+            if ($user instanceof \App\Models\Central\User && tenant() === null) {
+                return $user->hasRole('SuperAdmin', 'web') ? true : null;
+            }
+
+            if ($user instanceof \App\Models\Tenant\User && tenant() !== null && $user->is_active) {
+                return $user->hasRole('SuperAdmin', 'tenant') ? true : null;
+            }
+
+            return null;
         });
 
         /*

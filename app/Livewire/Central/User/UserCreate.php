@@ -23,19 +23,12 @@ class UserCreate extends Component
 
     public function mount(): void
     {
-        abort_unless(auth('web')->user()?->can('central.users.create'), 403);
+        \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize('create', User::class);
     }
 
     private function assignableRoles(): Collection
     {
-        return Role::query()
-            ->where('guard_name', 'web')
-            ->when(
-                ! auth('web')->user()?->hasRole('SuperAdmin', 'web'),
-                fn ($query) => $query->where('name', '!=', 'SuperAdmin')
-            )
-            ->orderBy('name')
-            ->get(['id', 'name', 'guard_name']);
+        return \App\Support\Users\AssignableRoles::forGuard('web');
     }
 
     protected function rules(): array
@@ -80,7 +73,7 @@ class UserCreate extends Component
 
     public function save(ErrorLogger $errorLogger)
     {
-        abort_unless(auth('web')->user()?->can('central.users.create'), 403);
+        \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize('create', User::class);
 
         try {
             $this->name = trim($this->name);
@@ -89,7 +82,8 @@ class UserCreate extends Component
             $validated = $this->validate();
             $plainPassword = Str::random(6);
 
-            $user = DB::transaction(function () use ($validated, $plainPassword) {
+            $user = DB::connection(config('tenancy.database.central_connection'))->transaction(function () use ($validated, $plainPassword) {
+                \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize('create', User::class);
                 $user = new User();
                 $user->name = $validated['name'];
                 $user->email = $validated['email'];
@@ -183,6 +177,7 @@ class UserCreate extends Component
 
     public function render()
     {
+        \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize('create', User::class);
         $roles = $this->assignableRoles();
         $selectedIds = array_map('intval', $this->roleIds);
 

@@ -34,6 +34,7 @@ class UserEdit extends Component
 
         $user = request()->route('user');
         abort_unless($user instanceof User, 404);
+        \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize('manage', $user);
 
         $this->userId = (int) $user->getKey();
         $this->name = $user->name ?? '';
@@ -55,7 +56,10 @@ class UserEdit extends Component
         abort_if(tenant() !== null, 404);
         abort_unless(auth('web')->user()?->can('central.users.edit'), 403);
 
-        return User::withTrashed()->findOrFail($this->userId);
+        $user = User::withTrashed()->findOrFail($this->userId);
+        \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize('manage', $user);
+
+        return $user;
     }
 
     private function canAssignSuperAdmin(): bool
@@ -65,14 +69,7 @@ class UserEdit extends Component
 
     private function assignableRoles(): Collection
     {
-        return Role::query()
-            ->where('guard_name', 'web')
-            ->when(
-                ! $this->canAssignSuperAdmin(),
-                fn ($query) => $query->where('name', '!=', 'SuperAdmin')
-            )
-            ->orderBy('name')
-            ->get(['id', 'name', 'guard_name']);
+        return \App\Support\Users\AssignableRoles::forGuard('web');
     }
 
     private function protectedRoles(User $user): Collection
@@ -129,17 +126,19 @@ class UserEdit extends Component
 
     public function save(ErrorLogger $errorLogger)
     {
-        $this->editingUser();
+        \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize('update', $this->editingUser());
 
         $this->name = trim($this->name);
         $this->email = Str::lower(trim($this->email));
         $validated = $this->validate();
 
         try {
-            DB::transaction(function () use ($validated) {
+            DB::connection(config('tenancy.database.central_connection'))->transaction(function () use ($validated) {
                 $user = User::withTrashed()
                     ->lockForUpdate()
                     ->findOrFail($this->userId);
+
+                \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize('update', $user);
 
                 $roles = $this->assignableRoles()
                     ->whereIn('id', $validated['roleIds']);
@@ -201,7 +200,7 @@ class UserEdit extends Component
     {
         $user = $this->editingUser();
 
-        abort_unless(auth('web')->user()?->can('central.users.destroy'), 403);
+        \Illuminate\Support\Facades\Gate::forUser(auth('web')->user())->authorize($suspend ? 'suspend' : 'restore', $user);
 
         if ($suspend) {
             if ((int) $user->id === (int) auth('web')->id()) {

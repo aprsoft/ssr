@@ -16,6 +16,7 @@ class CreateRole extends Component
 
     public function save()
     {
+        \App\Support\Users\RoleAdministration::authorize('web');
         $validated = $this->validate([
             'role' => [
                 'required',
@@ -75,6 +76,7 @@ class CreateRole extends Component
 
     public function render()
     {
+        \App\Support\Users\RoleAdministration::authorize('web');
         $permissions = Permission::query()
             ->where('guard_name', 'web')
             ->orderBy('name')
